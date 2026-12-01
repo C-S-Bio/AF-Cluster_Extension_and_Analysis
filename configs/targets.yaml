@@ -1,0 +1,16 @@
+# Benchmark targets and their experimental states.
+# Null values are intentional placeholders: fill them only after verifying the
+# exact experimental structures, chains and constructs used in this study.
+targets:
+  - id: KaiB
+    category: fold_switching
+    states:
+      - name: ground
+        pdb_id: null
+        chain: null
+      - name: fold_switched
+        pdb_id: null
+        chain: null
+
+  # Add additional targets after finalising
+  # the benchmark set.

@@ -1,0 +1,20 @@
+# Core scientific Python
+numpy>=1.26
+scipy>=1.11
+pandas>=2.2
+matplotlib>=3.8
+seaborn>=0.13
+
+# Structure handling and analysis
+biopython>=1.83
+gemmi>=0.6
+
+# Configuration and notebooks
+PyYAML>=6.0
+jupyterlab>=4.1
+notebook>=7.1
+ipykernel>=6.29
+
+# Install separately if/when needed by the evaluation notebooks:
+#   tmtools   # TM-score calculations
+#   pdbfixer  # structure preparation

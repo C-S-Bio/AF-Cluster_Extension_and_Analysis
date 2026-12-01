@@ -1,0 +1,34 @@
+# Large/generated data and prediction outputs — keep only directory placeholders
+data/references/*
+data/msas/*
+data/metadata/*
+predictions/colabfold/*
+predictions/afcluster/*
+predictions/random_subsampling/*
+predictions/bioemu/*
+results/tables/*
+results/figures/*
+!data/**/.gitkeep
+!predictions/**/.gitkeep
+!results/**/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Editors and OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Local environment / secrets
+.env
