@@ -67,7 +67,9 @@ Large artefacts (reference structures, MSAs and prediction outputs) are excluded
 
 ## Attribution and third-party code
 
-The upstream AF-Cluster implementation is used unmodified as a submodule. Its MIT license, paper citation and the rules we follow are documented in [`THIRD_PARTY.md`](THIRD_PARTY.md). If you use this work in a report or publication, cite the original paper.
+This project builds on Wayment-Steele, Ojoawo, … Ovchinnikov, Colwell, Kern (2023), "Predicting multiple conformations via sequence clustering with AlphaFold2", *Nature*. https://www.nature.com/articles/s41586-023-06832-9
+
+The authors' implementation is used unmodified as a Git submodule (`third_party/AF_Cluster/`), licensed under MIT (Copyright 2022 H Wayment-Steele). Its license, pinned commit and the rules we follow are documented in [`THIRD_PARTY.md`](THIRD_PARTY.md). Please cite the paper in any report or publication that uses this work.
 
 ## Status
 
