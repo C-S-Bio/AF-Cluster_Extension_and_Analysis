@@ -1,3 +1,4 @@
 [submodule "third_party/AF_Cluster"]
 	path = third_party/AF_Cluster
 	url = https://github.com/HWaymentSteele/AF_Cluster.git
+	shallow = true

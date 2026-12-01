@@ -65,6 +65,10 @@ Do not edit the submodule; record deviations from the authors' settings in the r
 
 Large artefacts (reference structures, MSAs and prediction outputs) are excluded by `.gitignore`. Only the directory placeholders (`.gitkeep`), configuration and experiment metadata are tracked. Record where each artefact came from and which settings produced it in the notebook and `configs/targets.yaml`.
 
+## Attribution and third-party code
+
+The upstream AF-Cluster implementation is used unmodified as a submodule. Its MIT license, paper citation and the rules we follow are documented in [`THIRD_PARTY.md`](THIRD_PARTY.md). If you use this work in a report or publication, cite the original paper.
+
 ## Status
 
 Initial scaffolding only. Target entries in `configs/targets.yaml` deliberately use `null` placeholders until the exact experimental structures, chains and constructs have been verified and suitable MSAs located.
