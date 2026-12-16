@@ -1,8 +1,8 @@
-# Reproduction notebooks: execution policy
+# Notebook rules for reproduction runs
 
 Notebooks are the **authoritative experiment records** for this project. All actual reproduction work should be launched, observed, and summarized from a notebook so that inputs, commands, outputs, deviations, and decisions are visible in one place later.
 
-## Rules
+## Simple rules
 
 1. **Notebook-first execution**
    - Local reproduction work (input audit, clustering rerun, comparisons, evaluation) belongs in `notebooks/01_kaiB_reproduction.ipynb` / `notebooks/02_kaiB_result_validation.ipynb`.
