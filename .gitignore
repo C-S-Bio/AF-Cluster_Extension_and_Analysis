@@ -22,6 +22,9 @@ results/figures/*
 !results/**/.gitkeep
 !results/tables/*.csv
 !results/tables/*.md
+!reports/
+!reports/*.md
+!reports/*.pdf
 
 # Local run bundles (large)
 notebooks/colab/*.zip
