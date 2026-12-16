@@ -9,12 +9,17 @@ seaborn>=0.13
 biopython>=1.83
 gemmi>=0.6
 
+# Upstream AF-Cluster MSA clustering (ClusterMSA.py)
+polyleven>=0.8
+
 # Configuration and notebooks
 PyYAML>=6.0
 jupyterlab>=4.1
 notebook>=7.1
 ipykernel>=6.29
 
+# TM-score calculations (pinned for reproducible evaluation)
+tmtools==0.3.0
+
 # Install separately if/when needed by the evaluation notebooks:
-#   tmtools   # TM-score calculations
 #   pdbfixer  # structure preparation

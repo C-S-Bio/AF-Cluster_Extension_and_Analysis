@@ -9,8 +9,11 @@ predictions/bioemu/*
 results/tables/*
 results/figures/*
 !data/**/.gitkeep
+!data/metadata/*.md
 !predictions/**/.gitkeep
 !results/**/.gitkeep
+!results/tables/*.csv
+!results/tables/*.md
 
 # Python
 __pycache__/

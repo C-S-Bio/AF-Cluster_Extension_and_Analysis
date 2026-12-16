@@ -1,0 +1,305 @@
+# KaiB reproduction spec (Phase 1; verified against pinned upstream files)
+# Status: planning/spec + read-only input audit. No predictions have been run from this repo.
+# Rerun cluster IDs are selected below; AF2/Kaggle/Tamarind execution is still permission-gated.
+
+project:
+  target_id: KaiB
+  organism: Thermosynechococcus elongatus (KaiBTE; confirm construct details in Phase 1)
+  paper:
+    title: "Predicting multiple conformations via sequence clustering and AlphaFold2"
+    authors: "Wayment-Steele HK, Ojoawo A, Otten R, Apitz JM, Pitsawong W, Hömberger M, Ovchinnikov S, Colwell L, Kern D"
+    journal: Nature
+    year: 2023
+    doi: "10.1038/s41586-023-06832-9"
+    url: "https://www.nature.com/articles/s41586-023-06832-9"
+  project_brief: "extras/ProjectIdeas_CHBI522_All.pdf (Project 2)"
+  local_reference_papers:
+    - "extras/AF-Cluster_s41586-023-06832-9.pdf"
+    - "extras/41467_2024_Article_51801.pdf"
+    - "extras/BioEmu_2024.12.05.626885v2.full.pdf"
+
+upstream:
+  repo_url: "https://github.com/HWaymentSteele/AF_Cluster"
+  pinned_commit: "6b22451c5a9def576f43824bb5573a9c1faf6c55"
+  local_submodule: "third_party/AF_Cluster"
+  license: "MIT (Copyright 2022 H Wayment-Steele)"
+  license_file: "third_party/AF_Cluster/LICENSE"
+  policy:
+    - "Treat third_party/AF_Cluster as read-only; do not run or edit upstream files in place except via documented copy/out-of-tree execution."
+    - "Record any deviation from upstream commands/settings in this repo's notebooks/manifests."
+    - "Cite the Nature paper in any report/publication using this reproduction."
+
+source_of_truth:
+  # Bundled upstream artifacts are anchors for comparison, not substitutes for our own reruns.
+  bundle_root: "third_party/AF_Cluster/data_sep2022/00_KaiB"
+  colabfold_outputs_root: "third_party/AF_Cluster/data_sep2022/colabfold_outputs"
+  notes:
+    - "Use bundled MSAs/predictions as paper anchors and for verification."
+    - "Part 1 reproduction requires independent reruns (clustering + selected AF2 predictions) performed by us."
+
+inputs:
+  msa:
+    path: "third_party/AF_Cluster/data_sep2022/00_KaiB/2QKEE_colabfold.a3m"
+    format: a3m
+    source: "Authors' supplied KaiB TE ColabFold MSA (paper bundle)"
+    query_name_observed: "101"   # first header; query sequence starts RKTYVLKLYVAGNTPNSV...
+    sha256: "1b82de95761fdeb77c42e828230c850201ecccb0dd4f194f9726c3fc93540536"
+    n_records: 8159
+    query_len_ungapped: 91
+    gap_cutoff_used_in_original_clustering: 0.25
+    original_log: "third_party/AF_Cluster/data_sep2022/00_KaiB/2QKEE.log"
+    original_cluster_assignments: "third_party/AF_Cluster/data_sep2022/00_KaiB/2QKEE_clustering_assignments.tsv"
+    original_cluster_metadata: "third_party/AF_Cluster/data_sep2022/00_KaiB/2QKEE_cluster_metadata.tsv"
+    original_clustered_msas_dir: "third_party/AF_Cluster/data_sep2022/00_KaiB/kaib_dbscan_msas"
+    original_clustered_msa_count: 1329   # 329 cluster MSAs + 500 U10 + 500 U100 controls (audit count)
+  closest50:
+    definition: "Closest 50 sequences to query from the KaiBTE MSA (paper Fig 1c/Extended Data Fig 1a control)."
+    bundled_colabfold_result_zip: "third_party/AF_Cluster/data_sep2022/colabfold_outputs/2qke_top50_seqs_jul2022.result.zip"
+    bundled_a3m_member: "2qke_top50_seqs_3b8b0.custom.a3m"
+    bundled_a3m_sha256: "d2f64dbe87139560157ebf1853909a6f72beb2d0a6fbfc31ee4faf0426503e4b"
+    local_extracted_msa: "data/msas/kaiB/2QKEE_closest50_author_anchor.a3m"
+    derivation_rule_confirmed: "Bundled custom A3M is query + the first 49 non-query records in the supplied 2QKEE_colabfold.a3m order (ColabFold ranking), not a simple re-sort by pairwise identity."
+    derivation_check: "All 50 bundled A3M records match supplied MSA records 0-49 exactly by header and sequence."
+    bundled_config_note: "config.json records ColabFold 1.3.0 / AlphaFold2-ptm / 5 models / rank_by=pLDDT / num_recycles=1; complete_methods.md says 3 recycles. Record this discrepancy for anchor comparison."
+  default_colabfold:
+    definition: "Default ColabFold prediction using full KaiBTE MSA."
+    bundled_colabfold_result_zip: "third_party/AF_Cluster/data_sep2022/colabfold_outputs/2qke_orig_default_colabfold_jul2022.result.zip"
+    bundled_a3m_member: "test_7eb38.a3m"
+    bundled_a3m_records: 7994
+    bundled_config_note: "config.json records ColabFold 1.3.0, commit 26de12d3afb5f85d49d0c7db1b9371f034388395, AlphaFold2-ptm, 5 models, rank_by=pLDDT, num_recycles=1; complete_methods.md says 3 recycles for Fig 1. Record this discrepancy; use paper setting (3) for our reruns unless a Kaggle/ColabFold adaptation forces otherwise."
+
+references:
+  # State labels now confirmed from paper Fig. 1 caption and bundle notebook:
+  #   Ground state = PDB 2QKE; FS/fold-switched state = PDB 5JYT.
+  #   Bundle notebook labels rmsd_ref_2QKEE < 0.3 as Ground, rmsd_ref_5JYTA < 0.3 as FS.
+  common_mask:
+    residue_range: [1, 91]
+    n_common_ca_residues: 91
+    check: "2QKE chain E and 5JYT chain A each have 91 CA residues with identical residue keys 1-91; no exclusions required by simple ID overlap."
+  states:
+    - id: KaiB_ground
+      label: "Ground state (KaiBTE ground-state reference)"
+      pdb_path: "third_party/AF_Cluster/data_sep2022/00_KaiB/2qkeE.pdb"
+      sha256: "d02489398944efa20a2039f2e6ee0d0e3a96e75d7ed3a3dad78d21bae6bd1194"
+      pdb_id: "2QKE"
+      chain: "E"
+      n_ca_residues: 91
+      evidence: "Paper Fig. 1 caption: ground state is PDB 2QKE; bundle file is 2qkeE.pdb."
+      validation_status: "chain/residue ID overlap checked; construct details remain as reported by paper/bundle."
+    - id: KaiB_fs
+      label: "Fold-switched (FS) state (KaiB FS reference)"
+      pdb_path: "third_party/AF_Cluster/data_sep2022/00_KaiB/5jytA.pdb"
+      sha256: "186305457d6c19f7583c0a7d75dc4b90c961b62b80f4e0fafb75c9f447079ed5"
+      pdb_id: "5JYT"
+      chain: "A"
+      n_ca_residues: 91
+      evidence: "Paper Fig. 1 caption: FS state is PDB 5JYT; bundle file is 5jytA.pdb."
+      validation_status: "chain/residue ID overlap checked; construct details remain as reported by paper/bundle."
+
+clustering_reproduction:
+  script: "third_party/AF_Cluster/scripts/ClusterMSA.py"
+  command_template_upstream: "python scripts/ClusterMSA.py EX -i <input.a3m> -o <outdir>"
+  input_msa: "third_party/AF_Cluster/data_sep2022/00_KaiB/2QKEE_colabfold.a3m"
+  keyword: "2QKEE"
+  expected_from_original_log:
+    gap_cutoff: 0.25
+    seqs_removed_for_gaps: 1021
+    seqs_remaining: 7137
+    scan_eps_values: [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0]
+    selected_eps: 7.0
+    n_clusters: 329
+    n_not_clustered: 2628
+    frac_not_clustered: 0.37
+    avg_identity_unclustered: 0.39
+    avg_identity_clustered: 0.43
+    min_samples_default: 3
+    n_controls_default: 10   # script default; bundled data contains 500 U10 + 500 U100 (confirm generation settings used by authors)
+  reproduction_policy:
+    - "Rerun clustering independently from supplied MSA into a NEW output directory; do not overwrite data_sep2022."
+    - "Compare selected eps, cluster count, unclustered count/fraction, and assignment/metadata summaries to bundled files."
+    - "Explain any differences (environment/package/version/scan behavior) explicitly."
+    - "Do not rerun all downstream AF2 jobs because of clustering rerun; use clustering rerun as verification evidence."
+  observed_rerun:
+    environment:
+      python: "3.12.7"
+      numpy: "2.4.3"
+      pandas: "3.0.1"
+      scikit_learn: "1.8.0"
+      biopython: "1.88"
+      polyleven: "0.12.0 (module does not expose __version__)"
+    unseeded_scan_run:
+      output_dir: "predictions/afcluster/kaiB/clustering_rerun"
+      selected_eps: 7.5
+      n_clusters: 248
+      n_not_clustered: 1756
+      frac_not_clustered: 0.25
+      note: "Upstream eps scan uses unseeded df.sample(frac=0.25); bundled log selected eps=7.00."
+    fixed_eps_run:
+      output_dir: "predictions/afcluster/kaiB/clustering_rerun_eps7"
+      command_additions: ["--eps_val 7.0", "--n_controls 0"]
+      selected_eps: 7.0
+      n_clusters: 337
+      n_not_clustered: 2657
+      frac_not_clustered: 0.37
+      bundled_clusters_with_exact_membership: "315 of 329"
+      key_cluster_correspondence:
+        cluster_51: "exact; rerun label 51; 3/3 sequences"
+        cluster_150: "rerun label 154; 269/270 sequences"
+        cluster_286: "rerun label 294; 4/4 sequences"
+      mapped_label_msa_mismatches: "14 of 329"
+      note: "Small deterministic deviation remains; probes with scikit-learn 1.2.2 and 1.3.2 also gave 337 clusters."
+    verdict: "Partial clustering reproduction: input/filtering and most memberships reproduce; automatic eps selection and 14 small clusters do not."
+
+prediction_reproduction:
+  goal: "Independently recover the KaiB central result: default -> FS-like, closest-50 -> ground-like, AF-Cluster recovers both states."
+  execution_modes:
+    primary: "Kaggle notebook with T4 GPU, adapting authors' AF-Cluster ColabDesign notebook"
+    secondary: "Tamarind Bio or other hosted prediction server if Kaggle is unavailable/insufficient or a bottleneck; record exact service/settings and treat as supplementary unless settings match paper exactly"
+    tertiary: "Local CPU/GPU only for lightweight validation/plotting; local AF2 via RunAF2.py only if a working local AlphaFold2.2+params+JAX environment is explicitly confirmed"
+  kaggle:
+    gpu: "T4 (16 GB) - reasonable starting point for small KaiB reruns"
+    notebook_base_preference:
+      - "third_party/AF_Cluster/AF_cluster_in_colabdesign.ipynb (preferred: newer, supports ColabDesign/AF2 settings; needs Kaggle adaptation)"
+      - "third_party/AF_Cluster/AFcluster.ipynb (older reference)"
+    required_adaptations:
+      - "Remove Colab-specific assumptions (drive mount, Colab-only paths/forms) where needed."
+      - "Pin/install compatible dependencies in-notebook; record versions."
+      - "Ensure model parameters are downloaded/available and outputs are exported."
+      - "Set and record random seeds/model/recycle settings."
+      - "Smoke-test one prediction before batch runs."
+    notebook_status: "Adapted at notebooks/kaggle/01_kaiB_afcluster_kaggle_rerun.ipynb; not executed."
+    implementation_notes:
+      - "ColabDesign pinned to commit 3bfd1566631eb1c95536c4c7cc985b399e09853a (gamma branch read 2026-12-15); record actual import/version on Kaggle."
+      - "ColabFold CLI pinned to 1.5.4 for reruns; bundled anchors were 1.3.0. Record as deviation."
+      - "No MMseqs2/hhfilter/DBSCAN step in the Kaggle notebook: staged cluster A3Ms are parsed and passed directly to ColabDesign."
+      - "Query sequence is read from the staged A3M (91 aa); upstream notebook's hardcoded 104 aa sequence is not used."
+      - "AF-Cluster loop saves r0-r3 and uses r3 as the paper-style 3-recycle final model; no early stopping, dropout, or mlm masking."
+      - "ColabFold controls run 5 models, 3 recycles, model type alphafold2_ptm, rank by pLDDT, max-msa 512:1024."
+      - "Manifest extended with mean_plddt, pae_available, and score_path fields."
+    staged_input_hashes_recorded_in_notebook: true
+  paper_settings:
+    default_colabfold:
+      msa: "full 2QKEE_colabfold.a3m"
+      recycles: 3
+      models: 5
+      model_selection: "highest pLDDT of 5 models (as reported)"
+      source: "complete_methods.md: Fig 1c left"
+    closest50_colabfold:
+      msa: "data/msas/kaiB/2QKEE_closest50_author_anchor.a3m (extracted from bundled ColabFold result; derivation rule confirmed above)"
+      recycles: 3
+      models: 5
+      model_selection: "highest pLDDT of 5 models (as reported)"
+      source: "complete_methods.md: Fig 1c right / ED Fig 1a"
+    afcluster:
+      msa_inputs: "cluster-specific MSAs from AF-Cluster routine (ClusterMSA.py)"
+      af2_model: "model_1_ptm (paper states model 1; confirm ptm/model name in chosen notebook)"
+      recycles: 3
+      source: "complete_methods.md: Fig 1d,e,f; AF_cluster_in_colabdesign.ipynb notes model 1, 3 recycles"
+  upstream_command_note:
+    complete_methods_md_example: "python run_af2.py AF_Cluster/data_sep2022/AF_Cluster/data_sep2022/00_KaiB/msas/2QKEE_00.a3m --model_num 1 --recycles 3 --output_dir ."
+    actual_script: "third_party/AF_Cluster/scripts/RunAF2.py"
+    actual_data_path_example: "third_party/AF_Cluster/data_sep2022/00_KaiB/kaib_dbscan_msas/2QKEE_00.a3m"
+    caveat: "RunAF2.py requires a local AlphaFold2 installation/params (`--af2_dir` default is author machine path). Do not use as default route."
+
+rerun_selection:
+  policy:
+    - "Select rerun clusters using evidence from bundled predictions/features before running new predictions."
+    - "Do not pick clusters only because they match expected outcome; document why each was selected."
+    - "Keep rerun set small but decisive: cover both states + controls."
+  evidence_sources:
+    - "third_party/AF_Cluster/data_sep2022/00_KaiB/KaiB_feats.json.zip (contains rmsd_ref_2QKEE, rmsd_ref_5JYTA, mean_pLDDT)"
+    - "third_party/AF_Cluster/data_sep2022/00_KaiB/preds_3r/ (bundled AF2 predictions)"
+    - "third_party/AF_Cluster/data_sep2022/00_KaiB/KaiB_landscape_figures.ipynb"
+    - "third_party/AF_Cluster/data_sep2022/00_KaiB/2QKEE_cluster_metadata.tsv"
+  bundle_evidence_summary:
+    # Values are bundled-prediction features, used only to choose rerun inputs before our AF2 jobs.
+    ground_tree_top_plddt_state_reps: ["2QKEE_172", "2QKEE_51", "2QKEE_29", "2QKEE_30", "2QKEE_32"]  # Fig. 1e-style pLDDT ranking, rmsd_ref_2QKEE < 0.3
+    fs_tree_top_plddt_state_reps: ["2QKEE_150", "2QKEE_16", "2QKEE_271", "2QKEE_33", "2QKEE_01"]    # Fig. 1e-style pLDDT ranking, rmsd_ref_5JYTA < 0.3
+    best_ground_like_by_rmsd: {cluster: "2QKEE_184", rmsd_ref_2QKEE: 0.147356, mean_pLDDT: 77.628462}
+    best_fs_like_by_rmsd: {cluster: "2QKEE_315", rmsd_ref_5JYTA: 0.158907, mean_pLDDT: 81.711538}
+  final_state_clusters:
+    ground_like:
+      cluster: "2QKEE_51"
+      msa: "third_party/AF_Cluster/data_sep2022/00_KaiB/kaib_dbscan_msas/2QKEE_51.a3m"
+      cluster_size: 4
+      bundle_rmsd_ref_2QKEE: 0.161599
+      bundle_rmsd_ref_5JYTA: 0.816733
+      bundle_mean_pLDDT: 79.954945
+      rationale: "Ground-state representative in the Fig. 1e-style top-5 by pLDDT, with near-lowest bundled RMSD to 2QKE; file confirmed to exist as a tree-cluster MSA."
+    fs_like:
+      cluster: "2QKEE_150"
+      msa: "third_party/AF_Cluster/data_sep2022/00_KaiB/kaib_dbscan_msas/2QKEE_150.a3m"
+      cluster_size: 271
+      bundle_rmsd_ref_2QKEE: 0.792275
+      bundle_rmsd_ref_5JYTA: 0.172376
+      bundle_mean_pLDDT: 90.368681
+      rationale: "Highest-pLDDT FS-state tree cluster in the bundle and the top FS representative in the Fig. 1e-style ranking; large cluster gives a non-fringe sample."
+  final_controls:
+    - control: "2QKEE_U10-097"
+      msa: "third_party/AF_Cluster/data_sep2022/00_KaiB/kaib_dbscan_msas/2QKEE_U10-097.a3m"
+      bundle_rmsd_ref_5JYTA: 0.230785
+      bundle_mean_pLDDT: 91.622308
+      rationale: "Highest-pLDDT U10 uniform-sampling control; tests paper claim that uniform sampling recovers FS with high confidence."
+    - control: "2QKEE_U10-468"
+      msa: "third_party/AF_Cluster/data_sep2022/00_KaiB/kaib_dbscan_msas/2QKEE_U10-468.a3m"
+      bundle_rmsd_ref_2QKEE: 0.223799
+      bundle_mean_pLDDT: 65.050879
+      rationale: "Only U10 control in the bundle classified ground-like by the paper's <0.3 Å-style RMSD label; tests whether rare uniform ground-like samples are low confidence."
+    - control: "2QKEE_00"
+      msa: "third_party/AF_Cluster/data_sep2022/00_KaiB/kaib_dbscan_msas/2QKEE_00.a3m"
+      cluster_size: 118
+      bundle_rmsd_ref_2QKEE: 0.378748
+      bundle_rmsd_ref_5JYTA: 0.829376
+      bundle_mean_pLDDT: 62.272088
+      rationale: "First cluster MSA from the methods command example; bundled prediction is intermediate/low-confidence, providing a clustered non-state control."
+  optional_reserve_control:
+    cluster: "2QKEE_286"
+    rationale: "Highest-pLDDT bundled 'Other' tree cluster (not assigned to either state); use only if compute and time allow a fourth control."
+  minimum_rerun_set:
+    clustering: "required"
+    afcluster_state_clusters: 2   # 2QKEE_51 (ground-like) + 2QKEE_150 (FS-like)
+    afcluster_controls: 3         # U10-097, U10-468, 2QKEE_00
+    closest50_colabfold: "required"
+    default_colabfold: "best-effort required if feasible; bundled result remains anchor"
+  selection_status: "finalized from bundle evidence before any AF2 reruns"
+
+evaluation:
+  metrics:
+    - "RMSD to ground reference (2QKEE)"
+    - "RMSD to fold-switched reference (5JYTA)"
+    - "TM-score to both references (tmtools, pinned)"
+    - "Region-specific RMSD/TM-score for fold-switching region (define residues in Phase 1)"
+    - "Mean pLDDT / per-region pLDDT"
+    - "PAE summary if available from prediction outputs"
+  comparison_targets:
+    - "Our rerun predictions"
+    - "Bundled upstream predictions (preds_3r / ColabFold zips) as anchors"
+    - "Experimental references (both states)"
+    - "Paper-reported qualitative/quantitative behaviour (~3 A RMSD reference, not hard threshold)"
+  rules:
+    - "Use the documented common-residue mask 1-91 (91 CA residues) before comparing references/predictions."
+    - "Paper Fig. 1a-c notes the first 50 residues are identical in both states; treat them as a shared/less-informative region when defining fold-switch metrics."
+    - "Do not hardcode state-assignment thresholds before inspecting our own metrics; bundle notebook's <0.3 label is only a labeling aid."
+    - "Report deviations and ambiguity; do not tune settings to force paper-matching."
+
+outputs:
+  manifests:
+    - "results/tables/kaiB_run_manifest.csv"
+    - "results/tables/kaiB_metrics.csv"
+  figures:
+    - "results/figures/kaiB/"
+  predictions:
+    - "predictions/afcluster/kaiB/"
+    - "predictions/colabfold/kaiB/"
+    - "predictions/random_subsampling/kaiB/"
+  notes:
+    - "Large prediction outputs/MSAs/structures are gitignored; commit manifests, configs, notebooks, and small derived tables/figures as appropriate."
+
+acceptance_criteria:
+  - "Upstream submodule pinned and unmodified; provenance documented."
+  - "KaiB inputs and both reference structures validated with residue mapping."
+  - "Clustering rerun completed and compared against bundled clustering artifacts."
+  - "At least minimum AF2 rerun set completed or explicitly blocked with documented reason; reruns include both states."
+  - "Closest-50 reproduced/rerun and default ColabFold reproduced or anchored with documented feasibility."
+  - "Independent metrics/overlays produced against both references."
+  - "Verdict states whether central KaiB result was reproduced, with deviations listed."
