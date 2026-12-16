@@ -12,6 +12,10 @@ results/figures/*
 !results/figures/kaiB/*.png
 !results/figures/kaiB/*.svg
 !results/figures/kaiB/*.pdf
+!results/figures/kaiB/paper_style/
+!results/figures/kaiB/paper_style/*.png
+!results/figures/kaiB/paper_style/*.svg
+!results/figures/kaiB/paper_style/*.pdf
 !data/**/.gitkeep
 !data/metadata/*.md
 !predictions/**/.gitkeep
