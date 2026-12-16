@@ -285,7 +285,8 @@ evaluation:
 outputs:
   manifests:
     - "results/tables/kaiB_run_manifest.csv"
-    - "results/tables/kaiB_metrics.csv"
+    - "results/tables/kaiB_validation_metrics.csv"
+    - "results/tables/kaiB_validation_metrics_detailed.csv"
   figures:
     - "results/figures/kaiB/"
   predictions:
