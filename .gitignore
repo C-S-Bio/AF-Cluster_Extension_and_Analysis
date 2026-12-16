@@ -53,3 +53,11 @@ env/
 
 # extras
 /extras/*
+# LaTeX build artifacts
+reports/*.aux
+reports/*.log
+reports/*.out
+reports/*.toc
+reports/*.synctex.gz
+reports/*.fdb_latexmk
+reports/*.fls
