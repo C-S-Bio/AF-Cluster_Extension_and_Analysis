@@ -4,14 +4,14 @@
 
 The goal of Part 1 was to reproduce the main KaiB result from Wayment-Steele et al., *Predicting multiple conformations via sequence clustering and AlphaFold2* (Nature, 2024).
 
-AF-Cluster splits a multiple sequence alignment (MSA) into clusters and runs AlphaFold2 on selected cluster MSAs. The idea is that different sequence groups can favor different protein shapes.
+AF-Cluster splits a multiple sequence alignment (MSA) into clusters and runs AlphaFold2 on selected cluster MSAs. The idea is simple: different groups of related sequences may push AlphaFold toward different shapes.
 
 For KaiB, the paper shows:
 - Default ColabFold predicts the fold-switched (FS) state.
 - Closest-50 (50 closest sequences) predicts the ground state.
 - AF-Cluster can recover both states.
 
-We checked whether we could reproduce this on KaiB.
+We wanted to see if we could reproduce that.
 
 ## 2. What we used
 
@@ -38,7 +38,7 @@ We reran `ClusterMSA.py` locally on the KaiB MSA.
   - Cluster 51: exact match
   - Cluster 150: matched bundled cluster 154 with 269/270 sequence overlap
 
-**Decision:** clustering is partially reproduced. We used the bundled cluster MSAs as anchors for the AF2 reruns.
+**What we did with this:** clustering was close but not exactly the same. We used the bundled cluster MSAs as anchors for the AF2 reruns.
 
 ### AF2 predictions (Colab T4)
 Final prediction reruns were done on Google Colab (T4 free tier) using the original ColabDesign-style AF-Cluster workflow.
@@ -73,11 +73,11 @@ We compared predictions to both reference structures using CA RMSD and TM-score 
 
 Notes:
 - AF-Cluster/ColabDesign pLDDT is saved on a 0-1 scale; ColabFold pLDDT is 0-100.
-- State rule: assign by higher TM-score to the reference; mark ambiguous if |delta TM| < 0.05.
+- How we picked the state: use the higher TM-score. If the difference is very small (< 0.05), call it ambiguous.
 
 ## 5. What this shows
 
-This reproduces the main KaiB claim from the paper:
+This matches the main KaiB claim from the paper:
 
 - **Default ColabFold -> FS-like** (TM 0.799 to 5JYT). Reproduced.
 - **Closest-50 -> ground-like** (TM 0.925 to 2QKE). Reproduced.
@@ -90,7 +90,7 @@ Controls are consistent: U10-097 is FS-like, U10-468 is ground-like. Cluster 00 
 - **Clustering not fully deterministic:** caused by unseeded eps-scan subsampling in `ClusterMSA.py`. Key clusters still match well (315/329 exact at fixed eps; 51 exact; 150 very close).
 - **Not all 329 clusters predicted:** this was a scope choice. We predicted selected clusters/controls needed to test the main claim.
 - **Environment/version differences:** ColabFold rerun used versions 1.5.4/1.6.3 (bundled was 1.3.0), but paper target settings were used.
-- **Wrapper bugs were fixed before final run:** recycle-state bug and ColabFold A3M/glob/logging issues were fixed; final figures/tables use corrected outputs.
+- **A few script bugs were fixed before the final run:** one bug reset the recycle state (bad AF-Cluster outputs), and a few ColabFold wrapper issues were fixed. Final figures/tables use the fixed-run outputs.
 - **Metrics:** whole-chain (1-91) and C-terminal region (51-91) TM/RMSD were reported. PAE panels were also generated. This is enough for the Part 1 claim.
 
 ## 7. Where the evidence is
@@ -105,6 +105,6 @@ Controls are consistent: U10-097 is FS-like, U10-468 is ground-like. Cluster 00 
 
 ## 8. Verdict
 
-**Part 1 is complete for KaiB.** The main AF-Cluster KaiB result was reproduced.
+**Part 1 is done for KaiB.** The main AF-Cluster KaiB result was reproduced.
 
-Next step: Part 2 extension benchmark on other two-state proteins (AF-Cluster vs random subsampling vs BioEmu), using the same manifest/metric structure.
+Next step: Part 2 on other two-state proteins (AF-Cluster vs random subsampling vs BioEmu), using the same manifest/metric setup.

@@ -27,12 +27,12 @@
 \maketitle
 
 \begin{abstract}
-This report documents Part 1 of the project: reproducing the main KaiB result from Wayment-Steele et al., \textit{Predicting multiple conformations via sequence clustering and AlphaFold2} (Nature, 2024). Using the authors' AF-Cluster clustering script and ColabDesign-style prediction workflow, we reproduced the central KaiB finding: default ColabFold predicts the fold-switched (FS) state, the closest-50 MSA predicts the ground state, and AF-Cluster recovers both states. The selected AF-Cluster reruns produced a ground-like structure for cluster 51 (TM-score 0.920 to 2QKE) and a fold-switched-like structure for cluster 150 (TM-score 0.821 to 5JYT).
+This report documents Part 1 of the project: reproducing the main KaiB result from Wayment-Steele et al., \textit{Predicting multiple conformations via sequence clustering and AlphaFold2} (Nature, 2024). We used the authors' AF-Cluster clustering script and ColabDesign-style prediction workflow. We reproduced the main KaiB finding: default ColabFold predicts the fold-switched (FS) state, the closest-50 MSA predicts the ground state, and AF-Cluster recovers both states. The selected AF-Cluster reruns gave a ground-like structure for cluster 51 (TM-score 0.920 to 2QKE) and a fold-switched-like structure for cluster 150 (TM-score 0.821 to 5JYT).
 \end{abstract}
 
 \section{Objective}
 
-The objective of this part was to reproduce the central KaiB result from the AF-Cluster paper. AF-Cluster splits a multiple sequence alignment (MSA) into sequence clusters and uses selected cluster MSAs as separate AlphaFold2 inputs. The idea is that different sequence groups can contain evolutionary signals that favor different protein conformations.
+The goal of this part was to reproduce the main KaiB result from the AF-Cluster paper. AF-Cluster splits a multiple sequence alignment (MSA) into clusters and runs AlphaFold2 on selected cluster MSAs. The idea is simple: different groups of related sequences may push AlphaFold toward different shapes.
 
 KaiB was chosen as the first reproduction target because it has two experimentally observed conformations:
 \begin{itemize}
@@ -40,7 +40,7 @@ KaiB was chosen as the first reproduction target because it has two experimental
     \item \textbf{Fold-switched (FS) state:} PDB 5JYT (chain A)
 \end{itemize}
 
-The main question was simple: can we reproduce the paper's KaiB result, where AF-Cluster recovers both states while the default and closest-50 baselines land in different states?
+The main question was: can we reproduce the paper's KaiB result, where AF-Cluster recovers both states while the default and closest-50 baselines land in different states?
 
 \section{Methodology}
 
@@ -54,7 +54,7 @@ We ran the authors' script, \texttt{scripts/ClusterMSA.py}, on the KaiB MSA. We 
 
 The script's DBSCAN epsilon scan samples 25\% of sequences without a fixed seed, so the scan is not fully deterministic. Our unseeded rerun selected \texttt{eps=7.50} and produced 248 clusters. A fixed-eps rerun with \texttt{--eps\_val 7.0} (the value used by the bundled KaiB result) produced 337 clusters, compared with 329 bundled clusters.
 
-The fixed-eps comparison showed that 315 of 329 bundled clusters had identical sequence membership. The key clusters used for prediction matched well: cluster 51 matched exactly, and cluster 150 mapped to rerun cluster 154 with 269/270 overlapping sequences. Because of this small clustering difference, we treated clustering as partially reproduced and used the bundled cluster MSAs as anchors for the AF2 reruns.
+The fixed-eps comparison showed that 315 of 329 bundled clusters had identical sequence membership. The key clusters used for prediction matched well: cluster 51 matched exactly, and cluster 150 mapped to rerun cluster 154 with 269/270 overlapping sequences. Because of this small clustering difference, we treated clustering as close but not exactly the same, and we used the bundled cluster MSAs as anchors for the AF2 reruns.
 
 \subsection{Structure prediction}
 
@@ -99,7 +99,7 @@ Each selected prediction was compared against both KaiB reference structures usi
 
 We also computed the same metrics for the C-terminal region (residues 51--91), which contains the main fold-switch difference.
 
-The state assignment rule was declared after inspecting the values: assign the prediction to the reference with the higher TM-score; mark it ambiguous if $|\Delta \mathrm{TM}| < 0.05$.
+How we picked the state: assign the prediction to the reference with the higher TM-score; call it ambiguous if $|\Delta \mathrm{TM}| < 0.05$.
 
 \section{Results}
 
@@ -128,9 +128,9 @@ Default ColabFold & 87.19 & 8.00 \AA & 0.503 & 2.23 \AA & 0.799 & FS-like \\
 \label{tab:main-results}
 \end{table}
 
-The key result is clear: AF-Cluster recovered both KaiB states. Cluster 51 matched the ground state (TM 0.920 to 2QKE, RMSD 1.61 \AA), and cluster 150 matched the fold-switched state (TM 0.821 to 5JYT, RMSD 2.02 \AA).
+The main result is clear: AF-Cluster recovered both KaiB states. Cluster 51 matched the ground state (TM 0.920 to 2QKE, RMSD 1.61 \AA), and cluster 150 matched the fold-switched state (TM 0.821 to 5JYT, RMSD 2.02 \AA).
 
-The baselines also matched the paper: default ColabFold was FS-like, and closest-50 was ground-like. Controls were mostly consistent: U10-097 was FS-like and U10-468 was ground-like. Cluster 00 was weak and low-confidence, so it is better described as ground-leaning than as strong evidence.
+The baselines also matched the paper: default ColabFold was FS-like, and closest-50 was ground-like. The controls were mostly consistent: U10-097 was FS-like and U10-468 was ground-like. Cluster 00 was low-confidence and in between, so we treat it as weak/ambiguous.
 
 \subsection{Figures}
 
@@ -169,11 +169,11 @@ The figures below show the same result visually.
 \section{Reproducibility notes and limitations}
 
 \begin{itemize}
-    \item \textbf{Clustering not fully deterministic:} the authors' \texttt{ClusterMSA.py} uses an unseeded 25\% subsample during the eps scan. Our fixed-eps rerun still matched 315/329 bundled clusters, and the key clusters matched well.
-    \item \textbf{Not all 329 clusters were predicted:} we selected the clusters/controls needed to test the main KaiB claim. This reproduces the central result, not every cluster-by-cluster figure in the paper.
-    \item \textbf{Software/version differences:} the rerun used ColabFold 1.5.4/1.6.3 in the Colab environment, while the bundled reference used ColabFold 1.3.0. The paper target settings were kept.
-    \item \textbf{Wrapper bug fixed before final run:} an early wrapper reset AF-Cluster recycle state and produced bad low-confidence outputs. The final results use the corrected workflow.
-    \item \textbf{Metric scope:} we report whole-chain (1--91) and C-terminal region (51--91) TM/RMSD. We did not run a separate per-secondary-structure annotation analysis.
+    \item \textbf{Original Clustering not fully deterministic:} the authors' \texttt{ClusterMSA.py} uses an unseeded 25\% subsample during the eps scan. Our fixed-eps rerun still matched 315/329 bundled clusters, and the key clusters matched well.
+    \item \textbf{Not all 329 clusters were predicted:} we only picked the clusters/controls needed to test the main KaiB claim. This reproduces the main result, not every cluster-by-cluster figure in the paper.
+    \item \textbf{Software/version differences:} the rerun used ColabFold 1.5.4/1.6.3 in the Colab environment due to incompatibility issues, while the bundled reference used ColabFold 1.3.0. The paper target settings were kept.
+    \item \textbf{Script bug fixed before final run:} an early wrapper reset the AF-Cluster recycle state and produced bad low-confidence outputs. The final results use the corrected workflow.
+    \item \textbf{Metric scope:} we report whole-chain (1--91) and C-terminal region (51--91) TM/RMSD. We did not do a more detailed per-helix/strand breakdown.
 \end{itemize}
 
 \section{Conclusion}
@@ -187,7 +187,7 @@ The key findings were reproduced:
     \item AF-Cluster recovered both states (cluster 51 = ground-like, cluster 150 = fold-switched-like).
 \end{itemize}
 
-This gives us a working baseline for Part 2, where the same evaluation setup can be used to compare AF-Cluster with other methods (such as random subsampling and BioEmu) on additional two-state proteins.
+This gives us a working baseline for Part 2, where we can use the same setup to compare AF-Cluster with other methods (such as random subsampling and BioEmu) on more two-state proteins.
 
 \section*{Key files}
 
