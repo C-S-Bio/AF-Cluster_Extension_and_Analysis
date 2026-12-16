@@ -8,9 +8,10 @@ predictions/random_subsampling/*
 predictions/bioemu/*
 results/tables/*
 results/figures/*
-!results/figures/**/*.png
-!results/figures/**/*.svg
-!results/figures/**/*.pdf
+!results/figures/kaiB/
+!results/figures/kaiB/*.png
+!results/figures/kaiB/*.svg
+!results/figures/kaiB/*.pdf
 !data/**/.gitkeep
 !data/metadata/*.md
 !predictions/**/.gitkeep
