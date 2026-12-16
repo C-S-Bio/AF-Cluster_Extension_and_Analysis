@@ -1,5 +1,7 @@
-"""Reusable evaluation utilities for the AF-Cluster comparative study.
+"""Evaluation helpers for AF-Cluster reproduction/comparison.
 
-Modules for structure I/O, alignment and metrics will be added here as the
-analysis notebooks need them.
+Modules are intentionally small and added as needed by notebooks:
+- structure_io: loading/selecting structures and residues
+- alignment: common-residue masks and superposition helpers
+- metrics: RMSD/TM-score/pLDDT summaries
 """
