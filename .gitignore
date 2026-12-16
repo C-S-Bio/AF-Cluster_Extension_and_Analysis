@@ -8,12 +8,19 @@ predictions/random_subsampling/*
 predictions/bioemu/*
 results/tables/*
 results/figures/*
+!results/figures/**/*.png
+!results/figures/**/*.svg
+!results/figures/**/*.pdf
 !data/**/.gitkeep
 !data/metadata/*.md
 !predictions/**/.gitkeep
 !results/**/.gitkeep
 !results/tables/*.csv
 !results/tables/*.md
+
+# Local run bundles (large)
+notebooks/colab/*.zip
+results/provenance/*.zip
 
 # Python
 __pycache__/
