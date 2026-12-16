@@ -1,0 +1,10 @@
+timestamp_utc,step,run_id,status,output_path,notes
+2026-12-16T15:35:23.469341+00:00,afcluster_prediction,smoke_2QKEE_51,ok,/content/predictions/afcluster/kaiB/smoke_2QKEE_51,runtime_s=39.9
+2026-12-16T15:36:18.640823+00:00,afcluster_prediction,2QKEE_51,ok,/content/predictions/afcluster/kaiB/2QKEE_51,runtime_s=40.1
+2026-12-16T15:37:07.670924+00:00,afcluster_prediction,2QKEE_150,ok,/content/predictions/afcluster/kaiB/2QKEE_150,runtime_s=44.6
+2026-12-16T15:37:50.358821+00:00,afcluster_prediction,2QKEE_U10-097,ok,/content/predictions/afcluster/kaiB/2QKEE_U10-097,runtime_s=38.6
+2026-12-16T15:38:32.704324+00:00,afcluster_prediction,2QKEE_U10-468,ok,/content/predictions/afcluster/kaiB/2QKEE_U10-468,runtime_s=38.2
+2026-12-16T15:39:18.759183+00:00,afcluster_prediction,2QKEE_00,ok,/content/predictions/afcluster/kaiB/2QKEE_00,runtime_s=42.0
+2026-12-16T15:41:02.530437+00:00,colabfold_prediction,2QKEE_closest50,ok,/content/predictions/colabfold/kaiB/2QKEE_closest50,runtime_s=103.2
+2026-12-16T15:43:35.125959+00:00,colabfold_prediction,2QKEE_default_colabfold,ok,/content/predictions/colabfold/kaiB/2QKEE_default_colabfold,runtime_s=152.5
+2026-12-16T15:43:35.197249+00:00,colabfold_prediction_register_existing,2QKEE_closest50,ok,/content/predictions/colabfold/kaiB/2QKEE_closest50,mean_plddt=85.21703296703298

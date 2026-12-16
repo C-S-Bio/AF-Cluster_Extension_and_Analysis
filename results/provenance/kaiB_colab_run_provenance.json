@@ -1,0 +1,6 @@
+{
+  "source_zip": "notebooks/colab/kaiB_rerun_outputs.zip",
+  "notebook": "notebooks/colab/01_kaiB_afcluster_colab_rerun.ipynb",
+  "platform": "Google Colab T4 (free tier)",
+  "note": "AF-cluster runs + both ColabFold controls completed; closest50 manifest row was registered after existing outputs."
+}

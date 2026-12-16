@@ -1,0 +1,3 @@
+timestamp_utc,step,status,output_path,notes
+2026-12-16T18:13:57.895995+00:00,kaiB_validation_tm_rmsd,ok,results/tables/kaiB_validation_metrics.csv,"Computed aligned CA RMSD + tmtools TM-score for reruns+anchors vs 2qkeE(chain E) and 5jytA(chain A), residues 1-91. State assigned by max TM; ambiguous if |deltaTM|<0.05."
+2026-12-16T18:44:33.502733+00:00,kaiB_validation_figures_and_region_metrics,ok,results/figures/kaiB/,Generated overlays/TM heatmap/pLDDT/cluster-size/PAE figures and detailed+region metrics tables (whole-chain 1-91 and C-term 51-91).

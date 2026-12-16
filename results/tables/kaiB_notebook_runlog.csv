@@ -1,0 +1,4 @@
+timestamp_utc,notebook,step,cell_marker,status,output_path,notes
+2026-12-15T14:22:57.245904+00:00,01_kaiB_reproduction.ipynb,clustering_rerun,APPROVAL REQUIRED,failed,/mnt/CHINA/CS Notes/KU_CS/CHBI 522/Project/AF-Cluster_Extension_and_Analysis/predictions/afcluster/kaiB/clustering_rerun,Missing Bio/polyleven; see results/tables/kaiB_clustering_rerun_attempt1_fail.log
+2026-12-15T14:28:13.065074+00:00,01_kaiB_reproduction.ipynb,clustering_rerun,APPROVAL REQUIRED,ok,/mnt/CHINA/CS Notes/KU_CS/CHBI 522/Project/AF-Cluster_Extension_and_Analysis/predictions/afcluster/kaiB/clustering_rerun,eps=7.50; clusters=248; runtime_s=8.372051000595093
+2026-12-15T14:33:46.537884+00:00,01_kaiB_reproduction.ipynb,clustering_rerun_fixed_eps,APPROVAL REQUIRED,ok,/mnt/CHINA/CS Notes/KU_CS/CHBI 522/Project/AF-Cluster_Extension_and_Analysis/predictions/afcluster/kaiB/clustering_rerun_eps7,eps=7.00; clusters=337; runtime_s=3.5; exact_cluster_matches=315; mapped_msa_mismatches=14
